@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Administrador | Biblioteca ESCOM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* Header y Navegación */
+        .header {
+            background: linear-gradient(135deg, #00447c 0%, #00264d 100%);
+            color: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-details {
+            text-align: right;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .user-role {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        /* Contenedor Principal */
+        .container {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: white;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+            padding: 20px 0;
+        }
+        
+        .nav-menu {
+            list-style: none;
+        }
+        
+        .nav-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background: #f0f7ff;
+            border-left-color: #00447c;
+        }
+        
+        .nav-item.active {
+            background: #e8f2ff;
+            border-left-color: #00447c;
+            color: #00447c;
+            font-weight: 600;
+        }
+        
+        .nav-item i {
+            font-size: 18px;
+        }
+        
+        /* Contenido Principal */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+        }
+        
+        .welcome-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        
+        .welcome-title {
+            font-size: 28px;
+            color: #00447c;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-subtitle {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        
+        /* Tarjetas de Estadísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .stat-icon.users { background: #e3f2fd; color: #1976d2; }
+        .stat-icon.books { background: #f3e5f5; color: #7b1fa2; }
+        .stat-icon.loans { background: #e8f5e9; color: #388e3c; }
+        .stat-icon.penalties { background: #fff3e0; color: #f57c00; }
+        
+        .stat-info h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        /* Acciones Rápidas */
+        .quick-actions {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .section-title {
+            font-size: 20px;
+            color: #00447c;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .action-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover {
+            background: #00447c;
+            color: white;
+            border-color: #00447c;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,68,124,0.2);
+        }
+        
+        .action-btn i {
+            font-size: 30px;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 13px;
+            border-top: 1px solid #eee;
+            margin-top: 40px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+            
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .user-info {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ==================== -->
+    <!-- SCRIPT DE VERIFICACIÓN (ESTO VA PRIMERO) -->
+    <!-- ==================== -->
+    <script>
+        // VERIFICACIÓN DE SESIÓN - DEBE IR AL INICIO DEL BODY
+        console.log('🔐 Verificando sesión para dashboard...');
+        
+        const user = localStorage.getItem('biblioteca_user');
+        const token = localStorage.getItem('biblioteca_token');
+        
+        console.log('Datos en localStorage:', { 
+            tieneUsuario: !!user, 
+            tieneToken: !!token 
+        });
+        
+        // Si no hay sesión, redirigir al login
+        if (!user || !token) {
+            console.log('❌ No hay sesión activa, redirigiendo a login...');
+            alert('Por favor, inicie sesión primero');
+            window.location.href = 'index.html';
+        } else {
+            try {
+                const userData = JSON.parse(user);
+                console.log('✅ Usuario autenticado:', userData);
+                
+                // Verificar que sea administrador
+                if (userData.rol !== 'ADMIN') {
+                    console.log('🚫 Acceso denegado: No es administrador');
+                    alert('Acceso restringido. Solo administradores pueden acceder a esta página.');
+                    window.location.href = 'index.html';
+                }
+            } catch (error) {
+                console.error('Error verificando sesión:', error);
+                localStorage.clear();
+                window.location.href = 'index.html';
+            }
+        }
+        
+        // Función para cerrar sesión (disponible globalmente)
+        window.logout = function() {
+            if (confirm('¿Está seguro de cerrar sesión?')) {
+                localStorage.removeItem('biblioteca_user');
+                localStorage.removeItem('biblioteca_token');
+                localStorage.removeItem('biblioteca_login_time');
+                console.log('👋 Sesión cerrada');
+                window.location.href = 'index.html';
+            }
+        };
+    </script>
+
+    <!-- ==================== -->
+    <!-- CONTENIDO DEL DASHBOARD -->
+    <!-- ==================== -->
+    <div class="header">
+        <div class="navbar">
+            <div class="logo">
+                <h1>📚 Biblioteca ESCOM</h1>
+            </div>
+            <div class="user-info">
+                <div class="user-details">
+                    <div class="user-name" id="user-name">Cargando...</div>
+                    <div class="user-role" id="user-role">Administrador</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <span>🚪 Cerrar Sesión</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="nav-menu">
+                <li class="nav-item active">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" onclick="window.location.href='gestion-usuarios.html'">
+                    <span>👥</span>
+                    <span>Gestión de Usuarios</span>
+                </li>
+                <li class="nav-item">
+                    <span>📚</span>
+                    <span>Catálogo de Libros</span>
+                </li>
+                <li class="nav-item">
+                    <span>🔄</span>
+                    <span>Préstamos y Devoluciones</span>
+                </li>
+                <li class="nav-item" onclick="window.location.href='gestion-multas.html'">
+                    <span>💰</span>
+                    <span>Multas y Sanciones</span>
+                </li>
+                <li class="nav-item" onclick="window.location.href='reportes-mensuales.html'">
+                <span>📈</span>
+                <span>Reportes Mensuales</span>
+                </li>
+
+                <li class="nav-item">
+                    <span>⚙️</span>
+                    <span>Configuración del Sistema</span>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Contenido Principal -->
+        <main class="main-content">
+            <!-- Tarjeta de Bienvenida -->
+            <div class="welcome-card">
+                <h1 class="welcome-title" id="welcome-title">Bienvenido al Panel de Control</h1>
+                <p class="welcome-subtitle">Sistema de Gestión Integral de Biblioteca - ESCOM IPN</p>
+                <p>Desde aquí puedes gestionar todos los aspectos del sistema bibliotecario.</p>
+            </div>
+
+            <!-- Estadísticas -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon users">👥</div>
+                    <div class="stat-info">
+                        <h3>Total de Usuarios</h3>
+                        <div class="stat-number" id="total-usuarios">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon books">📚</div>
+                    <div class="stat-info">
+                        <h3>Libros en Inventario</h3>
+                        <div class="stat-number" id="total-libros">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon loans">🔄</div>
+                    <div class="stat-info">
+                        <h3>Préstamos Activos</h3>
+                        <div class="stat-number" id="prestamos-activos">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon penalties">💰</div>
+                    <div class="stat-info">
+                        <h3>Multas Pendientes</h3>
+                        <div class="stat-number" id="multas-pendientes">$0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acciones Rápidas -->
+            <div class="quick-actions">
+                <h2 class="section-title">⚡ Acciones Rápidas</h2>
+                <div class="actions-grid">
+                    <div class="action-btn" onclick="window.location.href='gestion-usuarios.html'">
+                        <span>➕</span>
+                        <h3>Nuevo Usuario</h3>
+                        <p>Registrar nuevo usuario</p>
+                    </div>
+                    <div class="action-btn">
+                        <span>📚</span>
+                        <h3>Registrar Libro</h3>
+                        <p>Agregar libro al catálogo</p>
+                    </div>
+                    <div class="action-btn">
+                        <span>🔄</span>
+                        <h3>Nuevo Préstamo</h3>
+                        <p>Registrar préstamo</p>
+                    </div>
+                    <div class="action-btn"
+                    onclick="window.location.href='reportes-mensuales.html'">
+                    <span>📊</span>
+                    <h3>Reportes Mensuales</h3>
+                    <p>Libros, multas y usuarios</p>
+                    </div>
+
+                    <div class="action-btn">
+                        <span>👁️</span>
+                        <h3>Ver Auditoría</h3>
+                        <p>Registros del sistema</p>
+                    </div>
+                    <div class="action-btn">
+                        <span>🔔</span>
+                        <h3>Notificaciones</h3>
+                        <p>Ver alertas</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información del Sistema -->
+            <div class="quick-actions" style="margin-top: 30px;">
+                <h2 class="section-title">ℹ️ Información del Sistema</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h3 style="margin-bottom: 10px; color: #00447c;">📋 Estado del Sistema</h3>
+                        <ul style="list-style: none; color: #555;">
+                            <li style="margin-bottom: 8px;">✅ Backend: Conectado</li>
+                            <li style="margin-bottom: 8px;">✅ Base de datos: Activa</li>
+                            <li style="margin-bottom: 8px;">📊 Usuarios registrados: <span id="usuarios-registrados">0</span></li>
+                            <li style="margin-bottom: 8px;">🕐 Última actividad: <span id="ultima-actividad">--:--</span></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom: 10px; color: #00447c;">👤 Información de Sesión</h3>
+                        <ul style="list-style: none; color: #555;">
+                            <li style="margin-bottom: 8px;">Nombre: <span id="info-nombre">-</span></li>
+                            <li style="margin-bottom: 8px;">Email: <span id="info-email">-</span></li>
+                            <li style="margin-bottom: 8px;">Rol: <span id="info-rol">-</span></li>
+                            <li style="margin-bottom: 8px;">Sesión iniciada: <span id="info-sesion">-</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>© 2024 Sistema de Biblioteca ESCOM - Instituto Politécnico Nacional</p>
+        <p>Versión 1.0 | Módulo Administrativo | Solo uso autorizado</p>
+    </div>
+
+    <!-- ==================== -->
+    <!-- SCRIPT PARA CARGAR DATOS -->
+    <!-- ==================== -->
+    <script>
+        // Esperar a que el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔄 Cargando datos del dashboard...');
+            
+            // Cargar datos del usuario desde localStorage
+            const userData = JSON.parse(localStorage.getItem('biblioteca_user') || '{}');
+            
+            // Mostrar información del usuario
+            if (userData.nombre) {
+                document.getElementById('user-name').textContent = userData.nombre;
+                document.getElementById('welcome-title').textContent = `Bienvenido, ${userData.nombre}`;
+                document.getElementById('info-nombre').textContent = userData.nombre;
+                document.getElementById('info-email').textContent = userData.email;
+                document.getElementById('info-rol').textContent = userData.rol === 'ADMIN' ? 'Administrador' : userData.rol;
+                document.getElementById('info-sesion').textContent = new Date().toLocaleTimeString();
+            }
+            
+            // Cargar estadísticas desde la API
+            cargarEstadisticas();
+            
+            // Actualizar hora cada minuto
+            setInterval(() => {
+                document.getElementById('ultima-actividad').textContent = new Date().toLocaleTimeString();
+            }, 60000);
+            
+            // Mostrar hora actual
+            document.getElementById('ultima-actividad').textContent = new Date().toLocaleTimeString();
+        });
+        
+        // Función para cargar estadísticas
+        async function cargarEstadisticas() {
+            try {
+                console.log('📊 Cargando estadísticas...');
+                
+                // Cargar estadísticas de usuarios
+                const response = await fetch('http://localhost:3000/api/usuarios/estadisticas');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.estadisticas) {
+                        const stats = data.estadisticas;
+                        document.getElementById('total-usuarios').textContent = stats.total || '0';
+                        document.getElementById('usuarios-registrados').textContent = stats.total || '0';
+                        
+                        // Mostrar desglose en consola
+                        console.log('📈 Estadísticas cargadas:', stats);
+                    }
+                }
+                
+                // Aquí podrías agregar más llamadas a API para:
+                // - Total de libros
+                // - Préstamos activos
+                // - Multas pendientes
+                
+                // Por ahora, pondremos datos de ejemplo
+                document.getElementById('total-libros').textContent = '1,245';
+                document.getElementById('prestamos-activos').textContent = '47';
+                document.getElementById('multas-pendientes').textContent = '$1,250';
+                
+            } catch (error) {
+                console.error('Error cargando estadísticas:', error);
+                // Mostrar datos de ejemplo si falla la API
+                document.getElementById('total-usuarios').textContent = '5';
+                document.getElementById('total-libros').textContent = '0';
+                document.getElementById('prestamos-activos').textContent = '0';
+                document.getElementById('multas-pendientes').textContent = '$0';
+            }
+        }
+        
+        // Función para navegar a gestión de usuarios
+        function irAGestionUsuarios() {
+            window.location.href = 'gestion-usuarios.html';
+        }
+        
+        // Función para recargar estadísticas
+        window.recargarEstadisticas = function() {
+            cargarEstadisticas();
+            alert('Estadísticas actualizadas');
+        };
+        
+        // Para debug: mostrar todos los datos de localStorage
+        console.log('📋 Datos completos en localStorage:');
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key.startsWith('biblioteca_')) {
+                console.log(`${key}: ${localStorage.getItem(key)}`);
+            }
+        }
+    </script>
+</body>
+</html>

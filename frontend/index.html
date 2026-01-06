@@ -1,0 +1,148 @@
+<!-- frontend/index.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema Biblioteca ESCOM</title>
+    <style>
+        /* TUS ESTILOS ACTUALES - NO CAMBIES */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-container {
+            width: 400px;
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        h1 { 
+            text-align: center; 
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .demo-credentials {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f8ff;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .error {
+            color: #f44336;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>📚 Biblioteca ESCOM</h1>
+        <h2 style="text-align: center; margin-bottom: 20px; color: #666;">Login Administrador</h2>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Correo Electrónico:</label>
+                <input type="email" id="email" value="admin@ipn.mx" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Contraseña:</label>
+                <input type="password" id="password" value="admi" required>
+                <small style="color: #888;">Contraseña inicial: primeras 4 letras del nombre</small>
+            </div>
+            
+            <button type="submit">Iniciar Sesión</button>
+            <div id="errorMessage" class="error"></div>
+        </form>
+        
+        <div class="demo-credentials">
+            <strong>Credenciales de prueba:</strong><br>
+            • Admin: admin@ipn.mx / admi<br>
+            • Bibliotecario: biblio@ipn.mx / bibl
+        </div>
+        
+        <div style="margin-top: 20px; font-size: 12px; color: #777; text-align: center;">
+            Backend: Node.js + MySQL | Frontend: HTML/CSS/JS
+        </div>
+    </div>
+
+    <!-- SOLO ESTE SCRIPT EN INDEX.HTML -->
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+            
+            // Limpiar error anterior
+            errorDiv.textContent = '';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                console.log('Login response:', data);
+                
+                if (data.success === true) {
+                    // Guardar en localStorage
+                    localStorage.setItem('biblioteca_user', JSON.stringify(data.usuario));
+                    localStorage.setItem('biblioteca_token', data.token);
+                    
+                    console.log('Login exitoso, redirigiendo...');
+                    // Redirigir al dashboard
+                    window.location.href = 'dashboard-admin.html';
+                } else {
+                    errorDiv.textContent = data.error || 'Credenciales incorrectas';
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Error conectando con el servidor. ¿Está corriendo el backend?';
+                console.error('Error:', error);
+            }
+        });
+    </script>
+</body>
+</html>
